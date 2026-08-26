@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시판</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-purple: #6366f1;
+            --primary-light: #818CF8;
+            --secondary-cyan: #06B6D4;
+            --secondary-light: #22D3EE;
+            --text-light: #F1F5F9;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --border-light: #E2E8F0;
+            --bg-light: #F8FAFC;
+            --bg-card: rgba(248, 250, 252, 0.7);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 60px 0 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        header .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Buttons */
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, 0.4);
+        }
+
+        .button-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 1.5px solid var(--border-light);
+        }
+
+        .button-secondary:hover {
+            background: white;
+            border-color: var(--text-muted);
+        }
+
+        .button-danger {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+        }
+
+        .button-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(239, 68, 68, 0.4);
+        }
+
+        .button-success {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        .button-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-color: var(--secondary-cyan);
+        }
+
+        .card h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            letter-spacing: -0.3px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-dark);
+            letter-spacing: 0.2px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.08);
+            background-color: white;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .error {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Post List */
+        .post-list {
+            margin-top: 30px;
+        }
+
+        .post-item {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1.5px solid var(--border-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .post-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-purple) 0%, var(--secondary-cyan) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .post-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.1);
+            border-color: var(--secondary-cyan);
+        }
+
+        .post-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .post-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .post-meta-left {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .post-author {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--primary-light);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .post-date {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--secondary-cyan) 0%, #22D3EE 100%);
+            color: white;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+            white-space: nowrap;
+            letter-spacing: 0.2px;
+        }
+
+        /* Post Detail */
+        .post-detail-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-light);
+        }
+
+        .post-detail-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+            line-height: 1.3;
+        }
+
+        .post-detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.03) 0%, rgba(6, 182, 212, 0.03) 100%);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1.5px solid var(--border-light);
+            font-size: 14px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .meta-label {
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-item span:last-child {
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .post-detail-body {
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: var(--text-dark);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Comments */
+        .comments-section {
+            margin-top: 30px;
+        }
+
+        .comments-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            color: var(--text-dark);
+            letter-spacing: -0.3px;
+        }
+
+        .comment-form {
+            background: linear-gradient(135deg, var(--bg-light) 0%, #f1f5f9 100%);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1.5px solid var(--border-light);
+        }
+
+        .comment-item {
+            background: white;
+            border-left: 4px solid var(--primary-light);
+            padding: 18px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            transition: all 0.2s ease;
+        }
+
+        .comment-item:hover {
+            border-color: var(--secondary-cyan);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.1);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .comment-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .comment-content {
+            color: var(--text-dark);
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .no-comments {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border-light);
+            border-top-color: var(--primary-light);
+            border-right-color: var(--secondary-cyan);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin-top: 48px;
+            flex-wrap: wrap;
+            padding: 24px;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            border: 1.5px solid var(--border-light);
+        }
+
+        .pagination-info {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            order: -1;
+            width: 100%;
+            letter-spacing: 0.2px;
+        }
+
+        .pagination .button {
+            min-width: 110px;
+        }
+
+        .pagination .button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .header-actions h2 {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0;
+            flex: 1;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        /* Back Button */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .back-button .button {
+            transition: all 0.2s ease;
+        }
+
+        .back-button .button:hover {
+            gap: 12px;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 320px;
+            border: 1.5px solid var(--border-light);
+        }
+
+        .toast.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast.success .toast-icon {
+            color: #10b981;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast.error .toast-icon {
+            color: #ef4444;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .toast-message {
+            flex: 1;
+            color: var(--text-dark);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .toast.removing {
+            animation: slideOut 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px;
+            }
+
+            header {
+                padding: 40px 0 30px;
+                margin-bottom: 24px;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .header-actions {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .header-actions h2 {
+                font-size: 24px;
+            }
+
+            .header-actions .button {
+                width: 100%;
+            }
+
+            .post-detail-content {
+                padding: 20px;
+            }
+
+            .post-detail-title {
+                font-size: 24px;
+            }
+
+            .post-detail-meta {
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px;
+            }
+
+            .toast {
+                min-width: auto;
+            }
+
+            @media (max-width: 600px) {
+                .toast-container {
+                    left: 10px;
+                    right: 10px;
+                    max-width: none;
+                }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <header>
+        <div class="container">
+            <h1>📚 커뮤니티 게시판</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- PostList Page -->
+        <div id="postListPage" class="page active">
+            <div class="header-actions">
+                <h2>게시글 목록</h2>
+                <button class="button button-primary" onclick="navigateTo('postWrite')">
+                    ➕ 새 게시글 작성
+                </button>
+            </div>
+
+            <div id="postListContainer" class="post-list"></div>
+
+            <div class="pagination">
+                <div style="width: 100%; text-align: center;">
+                    <div class="pagination-info" id="paginationInfo"></div>
+                </div>
+                <button class="button button-secondary" id="prevBtn" onclick="previousPage()">← 이전</button>
+                <button class="button button-secondary" id="nextBtn" onclick="nextPage()">다음 →</button>
+            </div>
+        </div>
+
+        <!-- PostWrite Page -->
+        <div id="postWritePage" class="page">
+            <div class="back-button">
+                <button class="button button-secondary" onclick="navigateTo('postList')">← 돌아가기</button>
+            </div>
+
+            <div class="card">
+                <h2>새 게시글 작성</h2>
+
+                <form id="postWriteForm" onsubmit="submitPost(event)">
+                    <div class="form-group">
+                        <label for="postTitle">제목 <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="postTitle" required placeholder="게시글 제목을 입력하세요">
+                        <div class="error" id="titleError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postAuthor">작성자 <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="postAuthor" required placeholder="이름을 입력하세요">
+                        <div class="error" id="authorError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postContent">내용 <span style="color: #ef4444;">*</span></label>
+                        <textarea id="postContent" required placeholder="게시글 내용을 입력하세요"></textarea>
+                        <div class="error" id="contentError"></div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 24px;">
+                        <button type="submit" class="button button-primary">작성하기</button>
+                        <button type="button" class="button button-secondary" onclick="navigateTo('postList')">취소</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- PostDetail Page -->
+        <div id="postDetailPage" class="page">
+            <div class="back-button">
+                <button class="button button-secondary" onclick="navigateTo('postList')">← 돌아가기</button>
+            </div>
+
+            <div id="postDetailContainer"></div>
+        </div>
+
+        <!-- NotFound Page -->
+        <div id="notFoundPage" class="page">
+            <div style="text-align: center; padding: 60px 20px;">
+                <div style="font-size: 64px; margin-bottom: 20px;">404</div>
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">페이지를 찾을 수 없습니다</div>
+                <div style="color: var(--text-muted); margin-bottom: 30px;">요청하신 페이지가 존재하지 않습니다.</div>
+                <button class="button button-primary" onclick="navigateTo('postList')">
+                    홈으로 돌아가기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let currentPage = 1;
+        let currentPostId = null;
+        const pageSize = 10;
+
+        // ==================== 네비게이션 ====================
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + 'Page').classList.add('active');
+
+            if (page === 'postList') {
+                currentPage = 1;
+                loadPostList();
+            }
+        }
+
+        // ==================== PostList 기능 ====================
+        async function loadPostList() {
+            const container = document.getElementById('postListContainer');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/posts?page=${currentPage}&limit=${pageSize}`);
+                const result = await response.json();
+
+                if (!result.success) throw new Error('게시글 로드 실패');
+
+                const posts = result.data || [];
+                const { total, totalPages } = result.pagination || {};
+
+                container.innerHTML = '';
+
+                if (posts.length === 0) {
+                    container.innerHTML = '<div class="no-comments">게시글이 없습니다.</div>';
+                } else {
+                    posts.forEach(post => {
+                        const date = formatDate(post.createdAt);
+                        const commentCount = post.comments?.length || 0;
+                        const html = `
+                            <div class="post-item" onclick="viewPost(${post.id})">
+                                <div class="post-title">${escapeHtml(post.title)}</div>
+                                <div class="post-meta">
+                                    <div class="post-meta-left">
+                                        <span class="post-author">👤 ${escapeHtml(post.author)}</span>
+                                        <span class="post-date">📅 ${date}</span>
+                                    </div>
+                                    <span class="badge">${commentCount} 💬</span>
+                                </div>
+                            </div>
+                        `;
+                        container.innerHTML += html;
+                    });
+                }
+
+                document.getElementById('paginationInfo').textContent = `${currentPage} / ${totalPages} 페이지 (총 ${total}개)`;
+                document.getElementById('prevBtn').disabled = currentPage === 1;
+                document.getElementById('nextBtn').disabled = currentPage === totalPages;
+
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = `<div style="color: #ef4444; padding: 20px; text-align: center;">게시글을 불러올 수 없습니다.</div>`;
+            }
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadPostList();
+            }
+        }
+
+        function nextPage() {
+            currentPage++;
+            loadPostList();
+        }
+
+        // ==================== PostWrite 기능 ====================
+        async function submitPost(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('postTitle').value.trim();
+            const author = document.getElementById('postAuthor').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+
+            let isValid = true;
+            document.getElementById('titleError').textContent = '';
+            document.getElementById('authorError').textContent = '';
+            document.getElementById('contentError').textContent = '';
+
+            if (!title) {
+                document.getElementById('titleError').textContent = '제목을 입력하세요';
+                isValid = false;
+            }
+            if (!author) {
+                document.getElementById('authorError').textContent = '작성자를 입력하세요';
+                isValid = false;
+            }
+            if (!content) {
+                document.getElementById('contentError').textContent = '내용을 입력하세요';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/posts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, author, content })
+                });
+
+                const result = await response.json();
+
+                if (!result.success) throw new Error('게시글 작성 실패');
+
+                currentPostId = result.data.id;
+                document.getElementById('postWriteForm').reset();
+                showToast('게시글이 작성되었습니다.', 'success');
+                viewPost(result.data.id);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('게시글 작성에 실패했습니다.', 'error');
+            }
+        }
+
+        // ==================== PostDetail 기능 ====================
+        async function viewPost(postId) {
+            currentPostId = postId;
+            navigateTo('postDetail');
+
+            const container = document.getElementById('postDetailContainer');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${postId}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    navigateTo('notFound');
+                    return;
+                }
+
+                const post = result.data;
+                const createdDate = formatDate(post.createdAt);
+                const updatedDate = formatDate(post.updatedAt);
+
+                let html = `
+                    <div class="post-detail-content">
+                        <h1 class="post-detail-title">${escapeHtml(post.title)}</h1>
+                        <div class="post-detail-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">작성자</span>
+                                <span>${escapeHtml(post.author)}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">작성일</span>
+                                <span>${createdDate}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">수정일</span>
+                                <span>${updatedDate}</span>
+                            </div>
+                        </div>
+                        <div class="post-detail-body">${escapeHtml(post.content)}</div>
+                        <div style="display: flex; gap: 12px;">
+                            <button class="button button-primary" onclick="editPost(${post.id})">수정</button>
+                            <button class="button button-danger" onclick="deletePost(${post.id})">삭제</button>
+                        </div>
+                    </div>
+
+                    <div class="comments-section">
+                        <h3 class="comments-title">댓글</h3>
+                        <div class="comment-form">
+                            <form onsubmit="submitComment(event, ${post.id})">
+                                <div class="form-group">
+                                    <label for="commentAuthor">작성자</label>
+                                    <input type="text" id="commentAuthor" required placeholder="이름을 입력하세요">
+                                </div>
+                                <div class="form-group">
+                                    <label for="commentContent">댓글</label>
+                                    <textarea id="commentContent" required placeholder="댓글을 입력하세요" style="min-height: 80px;"></textarea>
+                                </div>
+                                <button type="submit" class="button button-primary">댓글 작성</button>
+                            </form>
+                        </div>
+
+                        <div id="commentsList"></div>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+                loadComments(post.id);
+
+            } catch (error) {
+                console.error('Error:', error);
+                navigateTo('notFound');
+            }
+        }
+
+        async function editPost(postId) {
+            const response = await fetch(`${API_BASE}/posts/${postId}`);
+            const result = await response.json();
+            const post = result.data;
+
+            const container = document.getElementById('postDetailContainer');
+            let html = `
+                <div class="back-button">
+                    <button class="button button-secondary" onclick="viewPost(${postId})">← 취소</button>
+                </div>
+
+                <div class="card">
+                    <h2>게시글 수정</h2>
+                    <form onsubmit="submitEdit(event, ${postId})">
+                        <div class="form-group">
+                            <label for="editTitle">제목</label>
+                            <input type="text" id="editTitle" required value="${escapeHtml(post.title)}">
+                        </div>
+                        <div class="form-group">
+                            <label for="editContent">내용</label>
+                            <textarea id="editContent" required>${escapeHtml(post.content)}</textarea>
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-top: 24px;">
+                            <button type="submit" class="button button-success">수정 완료</button>
+                            <button type="button" class="button button-secondary" onclick="viewPost(${postId})">취소</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        async function submitEdit(event, postId) {
+            event.preventDefault();
+
+            const title = document.getElementById('editTitle').value.trim();
+            const content = document.getElementById('editContent').value.trim();
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${postId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+
+                const result = await response.json();
+                if (!result.success) throw new Error('수정 실패');
+
+                showToast('게시글이 수정되었습니다.', 'success');
+                viewPost(postId);
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('게시글 수정에 실패했습니다.', 'error');
+            }
+        }
+
+        async function deletePost(postId) {
+            if (!confirm('정말 삭제하시겠습니까?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${postId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                if (!result.success) throw new Error('삭제 실패');
+
+                showToast('게시글이 삭제되었습니다.', 'success');
+                navigateTo('postList');
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('게시글 삭제에 실패했습니다.', 'error');
+            }
+        }
+
+        // ==================== Comment 기능 ====================
+        async function loadComments(postId) {
+            const container = document.getElementById('commentsList');
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${postId}/comments`);
+                const result = await response.json();
+
+                if (!result.success) throw new Error('댓글 로드 실패');
+
+                const comments = result.data || [];
+
+                if (comments.length === 0) {
+                    container.innerHTML = '<div class="no-comments">댓글이 없습니다.</div>';
+                    return;
+                }
+
+                let html = '';
+                comments.forEach(comment => {
+                    const relativeTime = formatRelativeTime(comment.createdAt);
+                    const fullDate = formatDate(comment.createdAt);
+                    html += `
+                        <div class="comment-item">
+                            <div class="comment-header">
+                                <span class="comment-author">${escapeHtml(comment.author)}</span>
+                                <div>
+                                    <span class="comment-date" title="${fullDate}">${relativeTime}</span>
+                                    <button class="button button-danger" style="padding: 4px 8px; font-size: 12px; margin-left: 10px;" onclick="deleteComment(${comment.id}, ${postId})">삭제</button>
+                                </div>
+                            </div>
+                            <div class="comment-content">${escapeHtml(comment.content)}</div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = '<div style="color: #ef4444; padding: 20px; text-align: center;">댓글을 불러올 수 없습니다.</div>';
+            }
+        }
+
+        async function submitComment(event, postId) {
+            event.preventDefault();
+
+            const author = document.getElementById('commentAuthor').value.trim();
+            const content = document.getElementById('commentContent').value.trim();
+
+            if (!author || !content) {
+                showToast('모든 필드를 입력하세요', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/posts/${postId}/comments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ author, content })
+                });
+
+                const result = await response.json();
+                if (!result.success) throw new Error('댓글 작성 실패');
+
+                document.getElementById('commentAuthor').value = '';
+                document.getElementById('commentContent').value = '';
+                showToast('댓글이 작성되었습니다.', 'success');
+                loadComments(postId);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('댓글 작성에 실패했습니다.', 'error');
+            }
+        }
+
+        async function deleteComment(commentId, postId) {
+            if (!confirm('댓글을 삭제하시겠습니까?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/comments/${commentId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                if (!result.success) throw new Error('삭제 실패');
+
+                showToast('댓글이 삭제되었습니다.', 'success');
+                loadComments(postId);
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('댓글 삭제에 실패했습니다.', 'error');
+            }
+        }
+
+        // ==================== 유틸리티 함수 ====================
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        function formatRelativeTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+
+            if (seconds < 60) return '방금전';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}분전`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}시간전`;
+            if (seconds < 604800) return `${Math.floor(seconds / 86400)}일전`;
+
+            return formatDate(dateString);
+        }
+
+        function showToast(message, type = 'success', duration = 3000) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icons = {
+                success: '✓',
+                error: '✕',
+                info: 'ℹ'
+            };
+
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type] || '•'}</span>
+                <span class="toast-message">${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, duration);
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // ==================== 초기화 ====================
+        window.addEventListener('load', () => {
+            loadPostList();
+        });
+    </script>
+</body>
+</html>
